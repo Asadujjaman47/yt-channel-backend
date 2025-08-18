@@ -1,0 +1,19 @@
+{
+  "name": "yt_channel_backend",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "services/*"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "npm run -w @yt/config build && npm run -w @yt/logger build && npm run -w @yt/db build && npm run -w @yt/api build",
+    "dev": "npm run -w @yt/api dev",
+    "start": "npm run -w @yt/api start"
+  }
+}
+
