@@ -1,5 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { TagModel } from '@yt/db';
+import { slugify } from '@yt/utils';
 import { z } from 'zod';
 
 const createTagSchema = z.object({
@@ -7,14 +8,6 @@ const createTagSchema = z.object({
   slug: z.string().min(1).optional()
 });
 
-function slugify(input: string): string {
-  return input
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-');
-}
 
 export function tagRouter(): Router {
   const router = Router();

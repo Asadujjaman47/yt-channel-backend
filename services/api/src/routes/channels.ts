@@ -1,5 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { ChannelModel } from '@yt/db';
+import { slugify } from '@yt/utils';
 import { z } from 'zod';
 
 const createChannelSchema = z.object({
@@ -11,14 +12,6 @@ const createChannelSchema = z.object({
   url: z.string().url()
 });
 
-function slugify(input: string): string {
-  return input
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-');
-}
 
 export function channelRouter(): Router {
   const router = Router();

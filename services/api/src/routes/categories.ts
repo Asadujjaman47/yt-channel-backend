@@ -1,5 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { CategoryModel } from '@yt/db';
+import { slugify } from '@yt/utils';
 import { z } from 'zod';
 
 const createCategorySchema = z.object({
@@ -8,14 +9,6 @@ const createCategorySchema = z.object({
   description: z.string().optional()
 });
 
-function slugify(input: string): string {
-  return input
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-');
-}
 
 export function categoryRouter(): Router {
   const router = Router();

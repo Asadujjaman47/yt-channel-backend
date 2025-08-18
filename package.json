@@ -11,7 +11,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "build": "npm run -w @yt/config build && npm run -w @yt/logger build && npm run -w @yt/db build && npm run -w @yt/api build",
+    "build": "npm run -w @yt/config build && npm run -w @yt/logger build && npm run -w @yt/utils build && npm run -w @yt/db build && npm run -w @yt/api build",
     "dev": "npm run -w @yt/api dev",
     "start": "npm run -w @yt/api start"
   }
