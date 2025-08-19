@@ -18,23 +18,48 @@ export function channelRouter(): Router {
 
 router.get("/", async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { q } = req.query as Record<string, string | undefined>;
+    const { q, category } = req.query as Record<string, any>;
+    const tagsParam = (req.query as Record<string, any>).tags;
 
-    let query: any = {};
+    const andFilters: any[] = [];
 
-    if (q) {
-      const words = q.trim().split(/\s+/); // split input into words
-      const filters: any[] = [];
-
+    // Text search across name, tags, category using words (OR within q)
+    if (typeof q === 'string' && q.trim()) {
+      const words = q.trim().split(/\s+/);
+      const orFilters: any[] = [];
       words.forEach((word) => {
-        const regex = new RegExp(`\\b${word}\\b`, "i"); // whole word, case-insensitive
-        filters.push({ name: regex });
-        filters.push({ tags: regex });
-        filters.push({ category: regex });
+        const regex = new RegExp(`\\b${word}\\b`, 'i');
+        orFilters.push({ name: regex });
+        orFilters.push({ tags: regex });
+        orFilters.push({ category: regex });
       });
-
-      query = { $or: filters };
+      if (orFilters.length > 0) andFilters.push({ $or: orFilters });
     }
+
+    // Category filter (case-insensitive word match)
+    if (typeof category === 'string' && category.trim()) {
+      const categoryRegex = new RegExp(`\\b${category.trim()}\\b`, 'i');
+      andFilters.push({ category: categoryRegex });
+    }
+
+    // Multiple tags filter: accept repeated tags parameters (?tags=a&tags=b)
+    let tagList: string[] = [];
+    if (Array.isArray(tagsParam)) {
+      tagList = tagsParam.filter((t) => typeof t === 'string' && t.trim());
+    } else if (typeof tagsParam === 'string' && tagsParam.trim()) {
+      // also support comma-separated list in a single param
+      tagList = tagsParam.split(',').map((t) => t.trim()).filter(Boolean);
+    }
+    if (tagList.length > 0) {
+      const orTagFilters = tagList.map((tag) => ({ tags: new RegExp(`\\b${tag}\\b`, 'i') }));
+      andFilters.push({ $or: orTagFilters });
+    }
+
+    const query: any = andFilters.length === 0
+      ? {}
+      : andFilters.length === 1
+        ? andFilters[0]
+        : { $and: andFilters };
 
     const channels = await ChannelModel.find(query)
       .sort({ createdAt: -1 })
