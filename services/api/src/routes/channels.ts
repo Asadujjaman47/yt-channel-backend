@@ -16,23 +16,36 @@ const createChannelSchema = z.object({
 export function channelRouter(): Router {
   const router = Router();
 
-  router.get('/', async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const { q, tag, category } = req.query as Record<string, string | undefined>;
+router.get("/", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { q } = req.query as Record<string, string | undefined>;
 
-      const filter: any = {};
-      if (q) filter.name = { $regex: q, $options: 'i' };
-      if (tag) filter.tags = { $regex: `^${tag}$`, $options: 'i' };
-      if (category) filter.category = { $regex: `^${category}$`, $options: 'i' };
+    let query: any = {};
 
-      const channels = await ChannelModel.find(filter)
-        .sort({ createdAt: -1 })
-        .lean();
-      res.json(channels);
-    } catch (err) {
-      next(err);
+    if (q) {
+      const words = q.trim().split(/\s+/); // split input into words
+      const filters: any[] = [];
+
+      words.forEach((word) => {
+        const regex = new RegExp(`\\b${word}\\b`, "i"); // whole word, case-insensitive
+        filters.push({ name: regex });
+        filters.push({ tags: regex });
+        filters.push({ category: regex });
+      });
+
+      query = { $or: filters };
     }
-  });
+
+    const channels = await ChannelModel.find(query)
+      .sort({ createdAt: -1 })
+      .lean();
+
+    res.json(channels);
+  } catch (err) {
+    next(err);
+  }
+});
+
 
   router.post('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
