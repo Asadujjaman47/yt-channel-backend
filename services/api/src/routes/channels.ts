@@ -19,6 +19,19 @@ export function channelRouter(): Router {
 router.get("/", async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { q, category } = req.query as Record<string, any>;
+    // pagination params
+    const pageParam = (req.query as Record<string, any>).page;
+    const limitParam = (req.query as Record<string, any>).limit;
+    let page = 1;
+    let limit = 20;
+    if (typeof pageParam === 'string') {
+      const n = parseInt(pageParam, 10);
+      if (!Number.isNaN(n) && n > 0) page = n;
+    }
+    if (typeof limitParam === 'string') {
+      const n = parseInt(limitParam, 10);
+      if (!Number.isNaN(n) && n > 0) limit = Math.min(n, 100);
+    }
     const tagsParam = (req.query as Record<string, any>).tags;
 
     const andFilters: any[] = [];
@@ -61,11 +74,28 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
         ? andFilters[0]
         : { $and: andFilters };
 
-    const channels = await ChannelModel.find(query)
+    const total = await ChannelModel.countDocuments(query);
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const currentPage = Math.min(page, totalPages);
+    const skip = (currentPage - 1) * limit;
+
+    const items = await ChannelModel.find(query)
       .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
       .lean();
 
-    res.json(channels);
+    res.json({
+      items,
+      meta: {
+        total,
+        page: currentPage,
+        limit,
+        totalPages,
+        hasNext: currentPage < totalPages,
+        hasPrev: currentPage > 1
+      }
+    });
   } catch (err) {
     next(err);
   }
