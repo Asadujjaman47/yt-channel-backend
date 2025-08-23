@@ -12,9 +12,19 @@ const createChannelSchema = z.object({
   url: z.string().url()
 });
 
+const updateChannelSchema = z.object({
+  name: z.string().min(1).optional(),
+  slug: z.string().min(1).optional(),
+  description: z.string().optional(),
+  category: z.string().min(1).optional(),
+  tags: z.string().min(1).optional(),
+  url: z.string().url().optional()
+});
+
 export function channelRouter(): Router {
   const router = Router();
 
+  // GET all channels with search, filtering, and pagination
   router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { q, category } = req.query as Record<string, any>;
@@ -100,6 +110,23 @@ export function channelRouter(): Router {
     }
   });
 
+  // GET channel by ID
+  router.get("/:id", async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+      const channel = await ChannelModel.findById(id).lean();
+      
+      if (!channel) {
+        return res.status(404).json({ error: 'Channel not found' });
+      }
+      
+      res.json(channel);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // POST create new channel
   router.post('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
       const parsed = createChannelSchema.safeParse(req.body);
@@ -116,6 +143,90 @@ export function channelRouter(): Router {
       if (err && err.code === 11000) {
         return res.status(409).json({ error: 'Slug already exists' });
       }
+      next(err);
+    }
+  });
+
+  // PUT update channel (full update)
+  router.put("/:id", async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+      const parsed = createChannelSchema.safeParse(req.body);
+      
+      if (!parsed.success) {
+        return res.status(400).json({ error: parsed.error.flatten() });
+      }
+
+      const data = parsed.data;
+      const slug = data.slug ?? slugify(data.name);
+      
+      const updatedChannel = await ChannelModel.findByIdAndUpdate(
+        id,
+        { ...data, slug },
+        { new: true, runValidators: true }
+      );
+
+      if (!updatedChannel) {
+        return res.status(404).json({ error: 'Channel not found' });
+      }
+
+      res.json(updatedChannel);
+    } catch (err: any) {
+      if (err && err.code === 11000) {
+        return res.status(409).json({ error: 'Slug already exists' });
+      }
+      next(err);
+    }
+  });
+
+  // PATCH update channel (partial update)
+  router.patch("/:id", async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+      const parsed = updateChannelSchema.safeParse(req.body);
+      
+      if (!parsed.success) {
+        return res.status(400).json({ error: parsed.error.flatten() });
+      }
+
+      const data = parsed.data;
+      
+      // Generate slug if name is being updated
+      if (data.name && !data.slug) {
+        data.slug = slugify(data.name);
+      }
+
+      const updatedChannel = await ChannelModel.findByIdAndUpdate(
+        id,
+        data,
+        { new: true, runValidators: true }
+      );
+
+      if (!updatedChannel) {
+        return res.status(404).json({ error: 'Channel not found' });
+      }
+
+      res.json(updatedChannel);
+    } catch (err: any) {
+      if (err && err.code === 11000) {
+        return res.status(409).json({ error: 'Slug already exists' });
+      }
+      next(err);
+    }
+  });
+
+  // DELETE channel
+  router.delete("/:id", async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+      const deletedChannel = await ChannelModel.findByIdAndDelete(id);
+
+      if (!deletedChannel) {
+        return res.status(404).json({ error: 'Channel not found' });
+      }
+
+      res.status(204).send();
+    } catch (err) {
       next(err);
     }
   });
