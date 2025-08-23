@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
-import { env } from '@yt/config';
-import { logger } from '@yt/logger';
+import { env } from './config/index.js';
+import { logger } from './logger.js';
 
 export async function connectToDatabase(): Promise<void> {
   const uri = env.MONGODB_URI;
@@ -17,4 +17,3 @@ export async function disconnectFromDatabase(): Promise<void> {
 export * from './models/category.model.js';
 export * from './models/channel.model.js';
 export * from './models/tag.model.js';
-

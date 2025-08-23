@@ -10,4 +10,3 @@ export function createRouter(): Router {
   router.use('/channels', channelRouter());
   return router;
 }
-

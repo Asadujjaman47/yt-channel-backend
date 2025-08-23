@@ -18,4 +18,3 @@ const tagSchema = new Schema<Tag>(
 );
 
 export const TagModel = model<Tag>('Tag', tagSchema);
-

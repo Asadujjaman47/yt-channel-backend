@@ -2,9 +2,9 @@ import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
-import { env } from '@yt/config';
-import { logger } from '@yt/logger';
-import { connectToDatabase } from '@yt/db';
+import { env } from './config/index.js';
+import { logger } from './logger.js';
+import { connectToDatabase } from './db.js';
 import { createRouter } from './routes/index.js';
 
 async function bootstrap() {
@@ -37,4 +37,3 @@ bootstrap().catch((error) => {
   // eslint-disable-next-line no-process-exit
   process.exit(1);
 });
-

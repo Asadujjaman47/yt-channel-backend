@@ -28,4 +28,3 @@ const channelSchema = new Schema<Channel>(
 );
 
 export const ChannelModel = model<Channel>('Channel', channelSchema);
-

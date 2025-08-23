@@ -1,13 +1,12 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { TagModel } from '@yt/db';
-import { slugify } from '@yt/utils';
+import { TagModel } from '../db.js';
+import { slugify } from '../utils/index.js';
 import { z } from 'zod';
 
 const createTagSchema = z.object({
   name: z.string().min(1),
   slug: z.string().min(1).optional()
 });
-
 
 export function tagRouter(): Router {
   const router = Router();
@@ -39,4 +38,3 @@ export function tagRouter(): Router {
 
   return router;
 }
-

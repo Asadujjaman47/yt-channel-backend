@@ -1,6 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { CategoryModel } from '@yt/db';
-import { slugify } from '@yt/utils';
+import { CategoryModel } from '../db.js';
+import { slugify } from '../utils/index.js';
 import { z } from 'zod';
 
 const createCategorySchema = z.object({
@@ -8,7 +8,6 @@ const createCategorySchema = z.object({
   slug: z.string().min(1).optional(),
   description: z.string().optional()
 });
-
 
 export function categoryRouter(): Router {
   const router = Router();
@@ -40,4 +39,3 @@ export function categoryRouter(): Router {
 
   return router;
 }
-
