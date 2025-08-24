@@ -8,7 +8,7 @@ const createChannelSchema = z.object({
   slug: z.string().min(1).optional(),
   description: z.string().optional(),
   category: z.string().min(1),
-  tags: z.string().min(1),
+  tags: z.string().optional(),
   url: z.string().url()
 });
 

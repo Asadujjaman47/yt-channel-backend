@@ -6,7 +6,7 @@ export interface Channel {
   slug?: string;
   description?: string;
   category: string;
-  tags: string;
+  tags?: string;
   url: string;
   createdAt: Date;
   updatedAt: Date;
@@ -20,8 +20,8 @@ const channelSchema = new Schema<Channel>(
     description: { type: String },
     // Store category as a plain string label (required)
     category: { type: String, required: true, trim: true },
-    // Store tags as a single string (e.g., comma-separated or label)
-    tags: { type: String, required: true, trim: true },
+    // Store tags as a single string (optional, e.g., comma-separated or label)
+    tags: { type: String, trim: true },
     url: { type: String, required: true }
   },
   { timestamps: true }
